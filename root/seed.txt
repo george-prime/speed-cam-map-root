@@ -1,0 +1,14 @@
+# speed-cam-map camera list  (BENCH / TEST ONLY)
+# One camera per line:   lat lon [type] [limit] [id]
+#   lat, lon : decimal degrees (required)
+#   type     : nav road-object type (default 5 = fixed speed cam)
+#   limit    : posted speed limit, 0 = unknown
+#   id       : short id for the marker (default "blz")
+# Lines starting with # are ignored. navinject snaps each camera onto the
+# nearest point of the live route shape within the snap radius (-S / snap_m).
+#
+# This shipped seed is intentionally EMPTY: no cameras are baked into the
+# package. Populate a refreshable copy at $CSDK_STATE/cameras.txt from real
+# blitzer.de data (tools: blitzercache.js for the stationary base, blitzerfetch.js
+# per route). The service re-reads the list each cycle, so refreshes are picked
+# up without a restart. With no cameras listed, the service injects nothing.

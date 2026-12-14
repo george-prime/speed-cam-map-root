@@ -1,0 +1,3 @@
+dist/
+tools/watch.log
+tools/.watch.lock
