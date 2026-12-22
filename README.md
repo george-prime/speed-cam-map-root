@@ -13,7 +13,7 @@ It has two parts:
   - intercepts the navigation responses and adds the cameras to the route as map points;
   - writes the current route to `/tmp/scm/route.txt` for camfetch.
 
-Nothing on the car is changed permanently. The hook gets in through a copy of the `qtcar-tmserver` start script, which is bind-mounted over `/etc/sv/qtcar-tmserver/run`. After a reboot of the car everything is stock again.
+Nothing on the car is changed permanently. The hook gets in through a copy of the `qtcar-tmserver` start script, which is bind-mounted over `/etc/sv/qtcar-tmserver/run`. After a reboot of the car everything is stock again. The copy puts the hook first in `LD_PRELOAD` and in `SANDBOX_LD_PRELOAD`: since CoilShift 261222 the sandbox replaces `LD_PRELOAD` with the latter.
 
 ## Legal – read this first
 
@@ -91,7 +91,7 @@ ssh root@<car> 'nsenter -t 1 -m /bin/bash /var/lib/scm-root/start.sh'
 
 The watchdog:
 - starts camfetch and the hook when something is missing;
-- restarts `qtcar-tmserver` for the hook only while the car is parked or in the first 30 minutes after a boot. It reads the driving state from the FSD Speed package's log;
+- restarts `qtcar-tmserver` for the hook only while the car is parked or in the first 30 minutes after a boot. It reads the driving state from the FSD Speed package's log. `start.sh` tries at most 3 restarts per boot; when the hook still does not load, it logs why and stops trying;
 - ends orphaned camfetch processes;
 - warns when camfetch is not listening on port 29880;
 - writes only changes and errors to `tools/watch.log`, plus one line a day.
