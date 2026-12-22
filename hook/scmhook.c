@@ -13,6 +13,8 @@
 //   route.txt     out  main route shape (polyline6 per leg) for camfetch, only on change
 //   routecams.txt out  the cameras actually injected into the main route, only on change
 //   off           in   present: pass everything through untouched (live kill switch)
+//   noinject      in   present: route.txt and routecams.txt as usual, but the map gets the original response
+//                      (CoilShift draws the blitzer.de cameras itself since 2026-12; start.sh creates it)
 //   busy          --   exists only while our code runs; found at start = we crashed the
 //                      process last time -> stay off until someone deletes it
 // Failure modes: a rebuild error, an empty list or a rejected rebuilt body -> the original
@@ -81,6 +83,7 @@ __attribute__((visibility("default"))) bool scm_pfa(void *self, const void *data
     write_route((const uint8_t *)data, (size_t)size);
     write_routecams();
     unlink(SCM_DIR "/busy");
+    if (nb && access(SCM_DIR "/noinject", F_OK) == 0) { free(nb); nb = NULL; }   // read-only: nothing drawn
     pthread_mutex_unlock(&mu);
     if (!nb) return real(self, data, size);
     bool ok = real(self, nb, (int)nl);
