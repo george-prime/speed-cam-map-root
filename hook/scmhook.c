@@ -14,7 +14,7 @@
 //   routecams.txt out  the cameras actually injected into the main route, only on change
 //   off           in   present: pass everything through untouched (live kill switch)
 //   noinject      in   present: route.txt and routecams.txt as usual, but the map gets the original response
-//                      (CoilShift draws the blitzer.de cameras itself since 2026-12; start.sh creates it)
+//                      (start.sh creates it when /var/lib/scm-root/nodraw exists; default: the hook draws)
 //   busy          --   exists only while our code runs; found at start = we crashed the
 //                      process last time -> stay off until someone deletes it
 // Failure modes: a rebuild error, an empty list or a rejected rebuilt body -> the original

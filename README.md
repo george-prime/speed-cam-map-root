@@ -11,7 +11,7 @@ It has two parts:
   - keeps fixed cameras permanently in `/var/lib/scm-root/fixed.json`, and mobile ones for 15 minutes.
 - **libscmhook.so**, a hook in `QtCarTMServer` (via `LD_PRELOAD`, no ptrace):
   - intercepts the navigation responses and works out which cameras lie on the route (`routecams.txt`, the source of `ahead.json`);
-  - by default it does **not** draw them: CoilShift draws the blitzer.de cameras on the map itself. `touch /var/lib/scm-root/draw` (then `start.sh`) lets the hook add them to the route as map points again;
+  - adds them to the route as map points (CoilShift does not draw them). `touch /var/lib/scm-root/nodraw` (then `start.sh`) makes the hook read-only: it still writes the route and the route cameras, but the map stays untouched;
   - writes the current route to `/tmp/scm/route.txt` for camfetch.
 
 Nothing on the car is changed permanently. The hook gets in through a copy of the `qtcar-tmserver` start script, which is bind-mounted over `/etc/sv/qtcar-tmserver/run`. After a reboot of the car everything is stock again. The copy puts the hook first in `LD_PRELOAD` and in `SANDBOX_LD_PRELOAD`: since CoilShift 261222 the sandbox replaces `LD_PRELOAD` with the latter.
@@ -41,8 +41,8 @@ adds the cameras to the route's road_object_data        ahead.json on 127.0.0.1:
 |---|---|
 | `cameras.txt` | camera list from camfetch (`lat lon type limit id [direction]`) |
 | `route.txt` | current route (polyline6 per leg), from the hook |
-| `routecams.txt` | the cameras on the route (added to the map only with `draw`), from the hook |
-| `noinject` | read-only: route and route cameras are written, the map gets the original response. Created by `start.sh` unless `/var/lib/scm-root/draw` exists |
+| `routecams.txt` | the cameras on the route, added to the map (not with `nodraw`), from the hook |
+| `noinject` | read-only: route and route cameras are written, the map gets the original response. Created by `start.sh` when `/var/lib/scm-root/nodraw` exists |
 | `off` | **Kill switch:** while this file exists, the hook passes everything through unchanged |
 | `busy` | exists only while the hook is working. If it is still there at start, the process crashed in the hook last time, and the hook stays off until someone deletes it |
 

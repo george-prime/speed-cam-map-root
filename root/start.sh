@@ -22,9 +22,9 @@ for f in libscmhook.so camfetch; do
 done
 mkdir -p $S && chown tmserver:tmserver $S && chmod 755 $S
 rm -f $S/off
-# read-only hook (route and route cameras for camfetch, nothing drawn: CoilShift draws the blitzer.de cameras
-# itself). touch $P/draw to let the hook draw them again.
-if [ -e $P/draw ]; then rm -f $S/noinject; else : > $S/noinject; chmod 644 $S/noinject; fi
+# the hook draws the cameras on the map (CoilShift does not). touch $P/nodraw for a read-only hook: route and route
+# cameras for camfetch only, the map untouched
+if [ -e $P/nodraw ]; then : > $S/noinject; chmod 644 $S/noinject; else rm -f $S/noinject; fi
 cmp -s $P/libscmhook.so $S/libscmhook.so || install -m 0644 $P/libscmhook.so $S/libscmhook.so
 cmp -s $P/camfetch $R/camfetch || install -m 0700 $P/camfetch $R/camfetch
 cmp -s /bin/bash $R/runsvdir-scm || install -m 0700 /bin/bash $R/runsvdir-scm
